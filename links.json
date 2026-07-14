@@ -1,0 +1,41 @@
+{
+  "sections": [
+    {
+      "title": "Create",
+      "links": [
+        { "name": "ChatGPT", "url": "https://chatgpt.com" },
+        { "name": "Google Flow", "url": "https://flow.google" },
+        { "name": "Pika", "url": "https://pika.art" },
+        { "name": "ElevenLabs", "url": "https://elevenlabs.io" }
+      ]
+    },
+    {
+      "title": "Organize",
+      "links": [
+        { "name": "Milanote", "url": "https://milanote.com" },
+        { "name": "Capacities", "url": "https://capacities.io" }
+      ]
+    },
+    {
+      "title": "Produce",
+      "links": [
+        { "name": "CapCut", "url": "https://www.capcut.com" },
+        { "name": "Alight Motion", "url": "https://alightmotion.com" }
+      ]
+    },
+    {
+      "title": "Assets",
+      "links": [
+        { "name": "Envato Elements", "url": "https://elements.envato.com" },
+        { "name": "Flow TV", "url": "https://labs.google/flow/tv" },
+        { "name": "Veo Prompt Guide", "url": "https://deepmind.google/models/veo/prompt-guide/" }
+      ]
+    },
+    {
+      "title": "Future",
+      "links": [
+        { "name": "Unreal Engine", "url": "https://www.unrealengine.com" }
+      ]
+    }
+  ]
+}

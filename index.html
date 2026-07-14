@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Studio</title>
+<meta name="theme-color" content="#1E2A78">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --indigo:#1E2A78;
+    --teal:#0B6E69;
+    --graphite:#2F3437;
+    --gold:#C9A44C;
+    --sage:#DDE7D8;
+    --bg:#171a2b;
+    --card:#22263d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(170deg,var(--indigo) 0%,var(--bg) 34%);
+    color:var(--sage);
+    min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px);
+    max-width:520px;
+    margin:0 auto;
+  }
+  header{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:1.7rem;font-weight:800;letter-spacing:.04em;color:var(--sage);
+  }
+  h1 span{color:var(--gold)}
+  #editBtn{
+    background:transparent;border:1.5px solid var(--gold);color:var(--gold);
+    border-radius:12px;padding:10px 16px;font-size:.9rem;font-weight:600;
+    min-height:44px;cursor:pointer;
+  }
+  #editBtn:active{background:var(--gold);color:var(--graphite)}
+  .section{margin-bottom:26px}
+  .section h2{
+    font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .section h2::after{content:"";flex:1;height:1px;background:var(--graphite)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  a.tile{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    background:var(--card);
+    border:1px solid var(--graphite);
+    border-left:4px solid var(--teal);
+    border-radius:16px;
+    color:var(--sage);text-decoration:none;
+    font-size:1.02rem;font-weight:600;
+    min-height:76px;padding:14px 12px;
+    transition:transform .06s ease;
+  }
+  a.tile:active{transform:scale(.97);border-left-color:var(--gold);background:var(--graphite)}
+  /* Editor */
+  #editor{display:none;margin-bottom:26px;background:var(--card);border:1px solid var(--graphite);border-radius:16px;padding:16px}
+  #editor.open{display:block}
+  #editor p{font-size:.88rem;line-height:1.5;margin-bottom:12px;color:var(--sage);opacity:.9}
+  #editor code{color:var(--gold)}
+  #linksArea{
+    width:100%;min-height:220px;background:var(--bg);color:var(--sage);
+    border:1px solid var(--graphite);border-radius:10px;padding:10px;
+    font-family:ui-monospace,monospace;font-size:.8rem;resize:vertical;
+  }
+  .editRow{display:flex;gap:10px;margin-top:12px}
+  .editRow button{
+    flex:1;min-height:48px;border-radius:12px;font-size:.95rem;font-weight:700;cursor:pointer;border:none;
+  }
+  #saveBtn{background:var(--teal);color:var(--sage)}
+  #resetBtn{background:transparent;border:1.5px solid var(--graphite);color:var(--sage)}
+  #editorMsg{font-size:.85rem;margin-top:10px;min-height:1.2em;color:var(--gold)}
+  footer{margin-top:8px;text-align:center;font-size:.75rem;opacity:.45}
+</style>
+</head>
+<body>
+<header>
+  <h1>World <span>Studio</span></h1>
+  <button id="editBtn" type="button">Edit links</button>
+</header>
+
+<div id="editor">
+  <p>Edit the JSON below and tap <strong>Save changes</strong> — your edits are stored on this device and survive offline. To change the defaults for every device, edit <code>links.json</code> in your GitHub repo instead.</p>
+  <textarea id="linksArea" spellcheck="false"></textarea>
+  <div class="editRow">
+    <button id="saveBtn" type="button">Save changes</button>
+    <button id="resetBtn" type="button">Reset to links.json</button>
+  </div>
+  <div id="editorMsg"></div>
+</div>
+
+<main id="app"></main>
+
+<footer>World Studio · works offline · no account needed</footer>
+
+<script>
+const FALLBACK = {
+  "sections": [
+    {"title":"Create","links":[
+      {"name":"ChatGPT","url":"https://chatgpt.com"},
+      {"name":"Google Flow","url":"https://flow.google"},
+      {"name":"Pika","url":"https://pika.art"},
+      {"name":"ElevenLabs","url":"https://elevenlabs.io"}]},
+    {"title":"Organize","links":[
+      {"name":"Milanote","url":"https://milanote.com"},
+      {"name":"Capacities","url":"https://capacities.io"}]},
+    {"title":"Produce","links":[
+      {"name":"CapCut","url":"https://www.capcut.com"},
+      {"name":"Alight Motion","url":"https://alightmotion.com"}]},
+    {"title":"Assets","links":[
+      {"name":"Envato Elements","url":"https://elements.envato.com"},
+      {"name":"Flow TV","url":"https://labs.google/flow/tv"},
+      {"name":"Veo Prompt Guide","url":"https://deepmind.google/models/veo/prompt-guide/"}]},
+    {"title":"Future","links":[
+      {"name":"Unreal Engine","url":"https://www.unrealengine.com"}]}
+  ]
+};
+
+const app = document.getElementById('app');
+const editor = document.getElementById('editor');
+const area = document.getElementById('linksArea');
+const msg = document.getElementById('editorMsg');
+let current = FALLBACK;
+
+function render(data){
+  app.innerHTML = '';
+  (data.sections || []).forEach(sec => {
+    const s = document.createElement('section');
+    s.className = 'section';
+    const h = document.createElement('h2');
+    h.textContent = sec.title;
+    s.appendChild(h);
+    const g = document.createElement('div');
+    g.className = 'grid';
+    (sec.links || []).forEach(l => {
+      const a = document.createElement('a');
+      a.className = 'tile';
+      a.href = l.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = l.name;
+      g.appendChild(a);
+    });
+    s.appendChild(g);
+    app.appendChild(s);
+  });
+}
+
+async function load(){
+  const saved = localStorage.getItem('worldStudioLinks');
+  if (saved){
+    try { current = JSON.parse(saved); render(current); return; } catch(e){}
+  }
+  try {
+    const res = await fetch('links.json', {cache:'no-cache'});
+    if (res.ok) current = await res.json();
+  } catch(e){ /* offline first load edge case: use fallback */ }
+  render(current);
+}
+
+document.getElementById('editBtn').addEventListener('click', () => {
+  editor.classList.toggle('open');
+  if (editor.classList.contains('open')){
+    area.value = JSON.stringify(current, null, 2);
+    msg.textContent = '';
+  }
+});
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  try {
+    const parsed = JSON.parse(area.value);
+    if (!Array.isArray(parsed.sections)) throw new Error('Needs a "sections" array.');
+    localStorage.setItem('worldStudioLinks', area.value);
+    current = parsed;
+    render(current);
+    msg.textContent = 'Saved. Links updated.';
+  } catch(e) {
+    msg.textContent = 'Not saved — invalid JSON. ' + e.message;
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  localStorage.removeItem('worldStudioLinks');
+  msg.textContent = 'Reset. Reloading links.json…';
+  current = FALLBACK;
+  try {
+    const res = await fetch('links.json', {cache:'no-cache'});
+    if (res.ok) current = await res.json();
+  } catch(e){}
+  area.value = JSON.stringify(current, null, 2);
+  render(current);
+  msg.textContent = 'Reset to links.json.';
+});
+
+load();
+
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+</body>
+</html>
